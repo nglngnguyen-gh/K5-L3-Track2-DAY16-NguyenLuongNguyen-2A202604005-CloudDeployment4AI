@@ -44,6 +44,9 @@ resource_state() {
   local resource=$1 format=$2 expected=$3 result
   shift 3
   if result=$("$@" "--format=value($format)" 2>&1); then
+    # Some describe commands print notes (e.g. "Encryption: ...") to stderr; compare only the last line.
+    result=${result##*$'\n'}
+    result=${result%$'\r'}
     [[ $result == "$expected" ]] || { echo "$resource belongs to another lab run. Check LAB_NAME and the checkout." >&2; return 1; }
     printf 'present\n'
   elif [[ $result == "ERROR: (gcloud."*".describe) NOT_FOUND:"* ||
